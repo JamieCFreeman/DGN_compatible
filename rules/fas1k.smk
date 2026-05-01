@@ -22,7 +22,8 @@ rule run_indel_shift:
 	shell:
 		"""
 		cp scripts/IndelShift_parallel_JCF.pl {params.dir}; cd {params.dir};
-		perl IndelShift_parallel_JCF.pl $( echo {input.sites} | sed 's ^.*/  ' )
+		perl IndelShift_parallel_JCF.pl $( echo {input.sites} | sed 's ^.*/  ' );
+		zcat {output} | grep -v "^#" | cut -f1 | sort | uniq | awk 'BEGIN{{for(i=1;i<=16;i++)expected[i]=1}} {{if($1 in expected) seen[$1]=1; else {{print "Error: unexpected value " $1 >"/dev/stderr"; exit 1}}}} END{{for(i=1;i<=16;i++) if(!seen[i]) {{print "Error: missing value " i >"/dev/stderr"; exit 1}}}}'
 		"""
 
 def get_fas_list(wildcards, OUTDIR):
